@@ -3,6 +3,8 @@ import { calcEqualPrincipal } from '../../engine/loan';
 import type { EqualPrincipalResult } from '../../types';
 import { InputGroup } from '../../components/InputGroup';
 import { ResultCard } from '../../components/ResultCard';
+import { saveRecord } from '../../history/db';
+import { Chart } from '../../components/Chart';
 import styles from './loan.module.css';
 
 export function EqualPrincipal() {
@@ -29,6 +31,17 @@ export function EqualPrincipal() {
       annualRate: Number(annualRate) / 100,
       years: Number(years),
     }));
+  };
+
+  const handleSave = async () => {
+    if (!result) return;
+    await saveRecord({
+      type: 'loan',
+      subType: '等额本金',
+      inputs: { amount: Number(amount), annualRate: Number(annualRate) / 100, years: Number(years) },
+      results: { firstMonthlyPayment: result.firstMonthlyPayment, lastMonthlyPayment: result.lastMonthlyPayment, totalPayment: result.totalPayment, totalInterest: result.totalInterest, schedule: result.schedule },
+    });
+    alert('已保存到历史记录');
   };
 
   const formatMoney = (v: number) =>
@@ -80,6 +93,21 @@ export function EqualPrincipal() {
               ))}
             </tbody>
           </table>
+          <div style={{ marginTop: 24 }}>
+            <h3>每月还款详情（前12期）</h3>
+            <Chart
+              type="bar"
+              data={result.schedule.slice(0, 12)}
+              xKey="month"
+              bars={[
+                { key: 'principal', name: '本金', color: '#4a90d9' },
+                { key: 'interest', name: '利息', color: '#e05050' },
+              ]}
+            />
+          </div>
+          <button type="button" onClick={handleSave} className={styles.button} style={{ marginLeft: 12, background: '#34a853' }}>
+            保存到历史
+          </button>
         </>
       )}
     </form>

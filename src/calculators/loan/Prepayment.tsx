@@ -3,6 +3,7 @@ import { calcPrepayment } from '../../engine/loan';
 import type { PrepaymentResult } from '../../types';
 import { InputGroup } from '../../components/InputGroup';
 import { ResultCard } from '../../components/ResultCard';
+import { saveRecord } from '../../history/db';
 import styles from './loan.module.css';
 
 export function Prepayment() {
@@ -35,6 +36,17 @@ export function Prepayment() {
       prepayAmount: Number(prepayAmount),
       prepayMonth: Number(prepayMonth),
     }));
+  };
+
+  const handleSave = async () => {
+    if (!result) return;
+    await saveRecord({
+      type: 'loan',
+      subType: '提前还款',
+      inputs: { amount: Number(amount), annualRate: Number(annualRate) / 100, years: Number(years) },
+      results: { interestSaved: result.interestSaved, monthsShortened: result.monthsShortened, originalTotalInterest: result.originalTotalInterest, newTotalInterest: result.newTotalInterest },
+    });
+    alert('已保存到历史记录');
   };
 
   const formatMoney = (v: number) =>
@@ -72,12 +84,17 @@ export function Prepayment() {
       <button type="submit" className={styles.button}>计算</button>
 
       {result && (
-        <div className={styles.results}>
-          <ResultCard title="节省利息" value={`${formatMoney(result.interestSaved)} 元`} highlight />
-          <ResultCard title="缩短月数" value={`${result.monthsShortened} 个月`} />
-          <ResultCard title="原利息总额" value={`${formatMoney(result.originalTotalInterest)} 元`} />
-          <ResultCard title="新利息总额" value={`${formatMoney(result.newTotalInterest)} 元`} />
-        </div>
+        <>
+          <div className={styles.results}>
+            <ResultCard title="节省利息" value={`${formatMoney(result.interestSaved)} 元`} highlight />
+            <ResultCard title="缩短月数" value={`${result.monthsShortened} 个月`} />
+            <ResultCard title="原利息总额" value={`${formatMoney(result.originalTotalInterest)} 元`} />
+            <ResultCard title="新利息总额" value={`${formatMoney(result.newTotalInterest)} 元`} />
+          </div>
+          <button type="button" onClick={handleSave} className={styles.button} style={{ marginLeft: 12, background: '#34a853' }}>
+            保存到历史
+          </button>
+        </>
       )}
     </form>
   );
