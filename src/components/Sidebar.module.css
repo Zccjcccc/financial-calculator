@@ -1,0 +1,7 @@
+.nav { padding: 0 16px; }
+.title { font-size: 18px; margin: 0 0 24px 8px; color: #fff; }
+.menu { list-style: none; padding: 0; margin: 0; }
+.item { padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; color: #aaa; transition: background 0.15s, color 0.15s; }
+.item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.active { background: rgba(255,255,255,0.12); color: #fff; font-weight: 600; }
+.divider { height: 1px; background: rgba(255,255,255,0.1); margin: 12px 0; }
