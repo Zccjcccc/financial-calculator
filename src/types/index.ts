@@ -87,7 +87,7 @@ export interface TaxInputs {
   yearEndBonus?: number;
   socialInsuranceBase: number;
   city: string;
-  specialDeductions: number;
+  specialDeductions?: number;
 }
 
 export interface TaxResult {
@@ -109,12 +109,26 @@ export interface BonusTaxResult {
   recommendation: 'separate' | 'combined';
 }
 
-export interface HistoryRecord {
+export type HistoryInputs = {
+  loan: LoanInputs;
+  invest: InvestInputs;
+  savings: SavingsInputs;
+  tax: TaxInputs;
+};
+
+export type HistoryResults = {
+  loan: EqualInstalmentResult | EqualPrincipalResult | PrepaymentResult;
+  invest: CompoundResult | RegularInvestResult | AnnualizedRateResult;
+  savings: SavingsResult;
+  tax: TaxResult | BonusTaxResult;
+};
+
+export interface HistoryRecord<T extends CalcType = CalcType> {
   id?: number;
-  type: CalcType;
+  type: T;
   subType: string;
-  inputs: Record<string, number>;
-  results: Record<string, number>;
+  inputs: HistoryInputs[T];
+  results: HistoryResults[T];
   createdAt: Date;
   note?: string;
 }

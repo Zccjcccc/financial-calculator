@@ -172,23 +172,23 @@ describe('types', () => {
   });
 
   it('HistoryRecord type field is constrained to CalcType', () => {
-    const record: HistoryRecord = {
+    const record: HistoryRecord<'loan'> = {
       type: 'loan',
       subType: '等额本息',
-      inputs: { amount: 1000000 },
-      results: { monthlyPayment: 4774 },
+      inputs: { amount: 1000000, annualRate: 0.035, years: 30 },
+      results: { monthlyPayment: 4490, totalPayment: 1616400, totalInterest: 616400, schedule: [] },
       createdAt: new Date(),
     };
     expect(record.type).toBe('loan');
   });
 
   it('HistoryRecord supports optional id and note', () => {
-    const record: HistoryRecord = {
+    const record: HistoryRecord<'invest'> = {
       id: 1,
       type: 'invest',
       subType: 'compound',
-      inputs: { principal: 100000 },
-      results: { futureValue: 259374 },
+      inputs: { principal: 100000, annualRate: 0.1, years: 10 },
+      results: { futureValue: 259374, totalEarnings: 159374, yearlyBreakdown: [] },
       createdAt: new Date(),
       note: '测试记录',
     };
