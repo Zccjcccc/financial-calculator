@@ -1,0 +1,86 @@
+import { useState, type FormEvent } from 'react';
+import { calcEqualInstalment } from '../../engine/loan';
+import type { EqualInstalmentResult } from '../../types';
+import { InputGroup } from '../../components/InputGroup';
+import { ResultCard } from '../../components/ResultCard';
+import styles from './loan.module.css';
+
+export function EqualInstalment() {
+  const [amount, setAmount] = useState('');
+  const [annualRate, setAnnualRate] = useState('');
+  const [years, setYears] = useState('');
+  const [result, setResult] = useState<EqualInstalmentResult | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const validate = () => {
+    const e: Record<string, string> = {};
+    if (!amount || Number(amount) <= 0) e.amount = '请输入正数金额';
+    if (!annualRate || Number(annualRate) < 0) e.annualRate = '请输入有效利率';
+    if (!years || Number(years) <= 0 || !Number.isInteger(Number(years))) e.years = '请输入整数年限';
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!validate()) return;
+    setResult(calcEqualInstalment({
+      amount: Number(amount),
+      annualRate: Number(annualRate) / 100,
+      years: Number(years),
+    }));
+  };
+
+  const formatMoney = (v: number) =>
+    v.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <div className={styles.formGrid}>
+        <InputGroup
+          label="贷款金额" suffix="元" type="number"
+          value={amount} onChange={e => setAmount(e.target.value)}
+          error={errors.amount} placeholder="如 1000000"
+        />
+        <InputGroup
+          label="年利率" suffix="%" type="number"
+          value={annualRate} onChange={e => setAnnualRate(e.target.value)}
+          error={errors.annualRate} placeholder="如 3.5"
+        />
+        <InputGroup
+          label="贷款年限" suffix="年" type="number"
+          value={years} onChange={e => setYears(e.target.value)}
+          error={errors.years} placeholder="如 30"
+        />
+      </div>
+      <button type="submit" className={styles.button}>计算</button>
+
+      {result && (
+        <>
+          <div className={styles.results}>
+            <ResultCard title="月供" value={`${formatMoney(result.monthlyPayment)} 元`} highlight />
+            <ResultCard title="还款总额" value={`${formatMoney(result.totalPayment)} 元`} />
+            <ResultCard title="利息总额" value={`${formatMoney(result.totalInterest)} 元`} />
+          </div>
+          <h3>还款计划表（前12期）</h3>
+          <table className={styles.table}>
+            <thead>
+              <tr><th>期数</th><th>月供</th><th>本金</th><th>利息</th><th>剩余本金</th></tr>
+            </thead>
+            <tbody>
+              {result.schedule.slice(0, 12).map(row => (
+                <tr key={row.month}>
+                  <td>{row.month}</td>
+                  <td>{formatMoney(row.payment)}</td>
+                  <td>{formatMoney(row.principal)}</td>
+                  <td>{formatMoney(row.interest)}</td>
+                  <td>{formatMoney(row.balance)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+    </form>
+  );
+}
